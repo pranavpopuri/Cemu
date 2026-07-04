@@ -256,6 +256,8 @@ namespace LatteDecompiler
 		{
 		    src->add("struct ObjectPayload {" _CRLF);
             src->add("VertexOut vertexOut[VERTICES_PER_VERTEX_PRIMITIVE];" _CRLF);
+            // Keep layout consistent with the non-rect ObjectPayload (primitiveID -> gl_PrimitiveIDIn)
+            src->add("uint primitiveID;" _CRLF);
             src->add("};" _CRLF _CRLF);
 		}
 	}
@@ -345,6 +347,9 @@ namespace LatteDecompiler
     			src->add("};" _CRLF _CRLF);
                 src->add("struct ObjectPayload {" _CRLF);
                 src->add("VertexOut vertexOut[VERTICES_PER_VERTEX_PRIMITIVE];" _CRLF);
+                // Input primitive id (threadgroup index), used to emulate gl_PrimitiveIDIn
+                // in the geometry (mesh) stage, e.g. for streamout buffer addressing.
+                src->add("uint primitiveID;" _CRLF);
                 src->add("};" _CRLF _CRLF);
     		}
     		if (decompilerContext->shaderType == LatteConst::ShaderType::Geometry)
@@ -358,6 +363,8 @@ namespace LatteDecompiler
 
                 src->add("struct GeometryOut {" _CRLF);
                 src->add("float4 position [[position]];" _CRLF);
+                if (decompilerContext->analyzer.outputPointSize)
+                    src->add("float pointSize [[point_size]];" _CRLF);
     			for (sint32 p = 0; p < decompilerContext->parsedGSCopyShader->numParam; p++)
     			{
     				if (decompilerContext->parsedGSCopyShader->paramMapping[p].exportType != 2)

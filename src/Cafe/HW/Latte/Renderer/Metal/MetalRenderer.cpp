@@ -1419,6 +1419,10 @@ void MetalRenderer::draw_execute(uint32 baseVertex, uint32 baseInstance, uint32 
 	{
 	    if (hostIndexType != INDEX_TYPE::NONE)
 		    SetBuffer(renderCommandEncoder, METAL_SHADER_TYPE_OBJECT, indexAllocationMtl->mtlBuffer, indexAllocationMtl->bufferOffset, vertexShader->resourceMapping.indexBufferBinding);
+	    else
+		    // The object shader always declares indexBuffer, but only reads it when indexType != NONE.
+		    // Metal still requires a valid buffer bound here, so bind the buffer cache as a placeholder.
+		    SetBuffer(renderCommandEncoder, METAL_SHADER_TYPE_OBJECT, m_memoryManager->GetBufferCache(), 0, vertexShader->resourceMapping.indexBufferBinding);
 
 		uint8 hostIndexTypeU8 = (uint8)hostIndexType;
 		renderCommandEncoder->setObjectBytes(&hostIndexTypeU8, sizeof(hostIndexTypeU8), vertexShader->resourceMapping.indexTypeBinding);

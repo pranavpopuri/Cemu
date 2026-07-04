@@ -2387,6 +2387,20 @@ static void _emitTEXSampleTextureCode(LatteDecompilerShaderContext* shaderContex
     			src->add("), 0");
     			// todo - lod
     		}
+    		else if (texDim == Latte::E_DIM::DIM_2D_ARRAY)
+    		{
+    			// 2 texel coords + array slice
+    			src->add("uint2(");
+    			src->add("float2(");
+    			_emitTEXSampleCoordInputComponent(shaderContext, texInstruction, 0, texCoordDataType);
+    			src->add(", ");
+    			_emitTEXSampleCoordInputComponent(shaderContext, texInstruction, 1, texCoordDataType);
+    			src->addFmt(")*supportBuffer.tex{}Scale", texInstruction->textureFetch.textureIndex);
+    			src->add("), uint(");
+    			_emitTEXSampleCoordInputComponent(shaderContext, texInstruction, 2, texCoordDataType);
+    			src->add("), 0"); // array slice and lod
+    			// todo - lod
+    		}
     		else
     			cemu_assert_debug(false);
     	}
@@ -4154,6 +4168,8 @@ void LatteDecompiler_emitMSLShader(LatteDecompilerShaderContext* shaderContext, 
 
           		// Output is defined as object payload
           		src->add("object_data VertexOut& out = objectPayload.vertexOut[tid];" _CRLF);
+          		// Pass the input primitive id (threadgroup index) to the mesh stage
+          		src->add("objectPayload.primitiveID = tig;" _CRLF);
             }
             else
             {
@@ -4164,6 +4180,8 @@ void LatteDecompiler_emitMSLShader(LatteDecompilerShaderContext* shaderContext, 
 		else if (shader->shaderType == LatteConst::ShaderType::Geometry)
 		{
 		    src->add("GeometryOut out;" _CRLF);
+			// Input primitive id, forwarded from the object stage via the payload
+			src->add("uint gl_PrimitiveIDIn = objectPayload.primitiveID;" _CRLF);
 			// The index of the current vertex that is being emitted
 			src->add("uint vertexIndex = 0;" _CRLF);
 		}
